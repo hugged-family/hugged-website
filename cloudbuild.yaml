@@ -1,4 +1,3 @@
-
 steps:
   # ------------------------------------------------------------
   # 1. Build Docker image
@@ -114,7 +113,7 @@ substitutions:
   _SERVICE_NAME: hugged-web
   _DEPLOY_REGION: asia-southeast1
   _AR_HOSTNAME: asia-southeast1-docker.pkg.dev
-  _TRIGGER_ID: YOUR_TRIGGER_ID
+  _TRIGGER_ID: 63bfb5b9-5e6f-4b1a-aa22-bdcbac54aaec
 
 # --------------------------------------------------------------
 # Build tags
