@@ -26,7 +26,7 @@ export const Assets = {
     intro1: "/images/illustrations/intro-1.png",
     intro2: "/images/illustrations/intro-2.png",
     intro3: "/images/illustrations/intro-3.png",
-      intro4: "/images/illustrations/intro-4.png",
+    intro4: "/images/illustrations/intro-4.png",
     map: "/images/illustrations/map.png",
   },
 
@@ -104,18 +104,18 @@ export const Assets = {
     },
   },
 
-  socialAssets : {
-  instagram: "/images/svg/instagram-logo-fill.svg",
-  linkedin: "/images/svg/linkedin-logo-fill.svg",
-  facebook: "/images/svg/facebook-logo-fill.svg",
-  youtube: "/images/svg/youtube-logo-fill.svg",
-  x: "/images/svg/x-logo-fill.svg",
-},
+  socialAssets: {
+    instagram: "/images/svg/instagram-logo-fill.svg",
+    linkedin: "/images/svg/linkedin-logo-fill.svg",
+    facebook: "/images/svg/facebook-logo-fill.svg",
+    youtube: "/images/svg/youtube-logo-fill.svg",
+    x: "/images/svg/x-logo-fill.svg",
+  },
 
   images: {
-    archna: "/images/archna.png",
-    shivam: "/images/shivam.png",
-    kuhu: "/images/kuhu.png",
+    archna: "/images/Archna.png",
+    shivam: "/images/Shivam.png",
+    kuhu: "/images/Kuhu.png",
     parentingRoles: "/images/parenting-role-play-guilty.png",
     partnering: "/images/partnering-with-each-other.png",
     parentingStyles: "/images/parenting-styles.png",
