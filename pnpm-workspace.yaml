@@ -1,0 +1,9 @@
+allowBuilds:
+  '@firebase/util': true
+  msw: true
+  protobufjs: true
+  sharp: true
+  unrs-resolver: true
+overrides:
+  uuid: 14.0.0
+  postcss: 8.5.10
