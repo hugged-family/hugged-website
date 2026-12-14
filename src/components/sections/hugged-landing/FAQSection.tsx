@@ -57,7 +57,7 @@ export default function FAQSection() {
       <div className="mx-auto max-w-[960px]">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-bold  tracking-[.22em] text-[#333333]">
-            FAQ's
+            FAQs
           </p>
           <h2 className="mt-4 font-heading text-4xl font-bold tracking-[-.035em] text-[#333333] md:text-5xl">
             A few things you might be wondering.

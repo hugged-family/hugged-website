@@ -12,7 +12,7 @@ const socialLinks = [
   { label: "X", href: "https://x.com/huggedfamily", Icon: Assets.socialAssets.x },
 ];
 
-export default function SiteFooter({ onNavigate: _onNavigate }: { onNavigate: (id: string) => void }) {
+export default function SiteFooter() {
   return (
     <footer id="footer" className="bg-black px-5 pb-7 pt-8 text-white md:px-10">
       <div className="mx-auto max-w-[1240px]">
@@ -23,7 +23,7 @@ export default function SiteFooter({ onNavigate: _onNavigate }: { onNavigate: (i
                 <div className="grid size-14 shrink-0 place-items-center"><BrandMark className="size-12 rounded-full" /></div>
                 <div>
                   <h3 className="text-base font-bold tracking-wide">HUGGED</h3>
-                  <p className="mt-1 text-sm leading-5 text-white">India's First Guilt-Free Parenting Village</p>
+                  <p className="mt-1 text-sm leading-5 text-white">India&apos;s First Guilt-Free Parenting Village</p>
                 </div>
               </div>
               <div className="mt-2 flex flex-wrap items-center" aria-label="HUGGED social media">
