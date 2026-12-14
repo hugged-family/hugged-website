@@ -30,11 +30,6 @@ export function Reveal({
   delay?: number;
 }) {
   const reducedMotion = useReducedMotion();
-  const [isMounted, setIsMounted] = React.useState(false);
-
-  React.useEffect(() => {
-    setIsMounted(true);
-  }, []);
   return (
     <motion.div
       className={className}

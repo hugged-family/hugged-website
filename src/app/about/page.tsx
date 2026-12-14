@@ -77,7 +77,7 @@ export default function AboutPage() {
 
   return (
     <div className="min-h-screen bg-[#f8f4e3] text-[#333333]">
-      <Header onNavigate={onNavigate} />
+      <Header />
 
       <main>
         <section className="relative isolate overflow-hidden bg-[#ff6f61] px-5 py-20 text-white md:px-10 md:py-28">
@@ -94,16 +94,16 @@ export default function AboutPage() {
                 Parenting was never meant to be done alone.
               </h1>
               <p className="mt-7 max-w-2xl text-lg leading-8 text-white/90 md:text-xl">
-                HUGGED is India's guilt-free parenting village — a place to
+                HUGGED is India&apos;s guilt-free parenting village — a place to
                 connect, learn and find support through every stage of
                 parenthood.
               </p>
               <div className="mt-9 flex flex-wrap gap-3">
-                <a href="/#village">
+                <Link href="/#village">
                   <Button className="h-12 rounded-full bg-white px-6 font-bold text-[#333333] hover:bg-white/90">
                     Explore the village <ArrowRight className="ml-2 size-4" />
                   </Button>
-                </a>
+                </Link>
                 <Link
                   href="/contact"
                   className="inline-flex h-12 items-center rounded-full border border-white/65 px-6 text-sm font-bold text-white transition hover:bg-white/10"
@@ -250,7 +250,7 @@ export default function AboutPage() {
         </section>
       </main>
 
-      <SiteFooter onNavigate={onNavigate} />
+      <SiteFooter />
     </div>
   );
 }

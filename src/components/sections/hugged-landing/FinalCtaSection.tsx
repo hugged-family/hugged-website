@@ -4,6 +4,7 @@ import { Reveal, SectionFrame, googleForms } from "./shared";
 
 export function FinalCtaSection() {
   const messages = useTranslations();
+  const finalCta = messages.finalCta as typeof messages.finalCta & { socialProof?: string };
 
   return (
     <SectionFrame id="final-cta" className="py-12 md:py-16 lg:py-24">
@@ -43,7 +44,7 @@ export function FinalCtaSection() {
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#2c2b28]/70 dark:text-[#f8f4e3]/70">
                 <span className="flex h-2.5 w-2.5 rounded-full bg-[#ff6f61] dark:bg-[#ff8579] animate-ping shrink-0" />
                 <span>
-                  {((messages.finalCta as any).socialProof || "Join parents preparing for a calmer parenting journey.")}
+                  {(finalCta.socialProof || "Join parents preparing for a calmer parenting journey.")}
                 </span>
               </div>
 

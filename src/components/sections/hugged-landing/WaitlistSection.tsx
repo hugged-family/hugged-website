@@ -7,6 +7,10 @@ const GOOGLE_FORM_EMBED_URL =
 
 export function WaitlistSection() {
   const messages = useTranslations();
+  const waitlist = messages.waitlist as typeof messages.waitlist & {
+    benefits?: { title: string; description: string }[];
+    timeline?: { title?: string; steps?: { step: string; title: string; description: string }[] };
+  };
 
   return (
     <SectionFrame
@@ -41,7 +45,7 @@ export function WaitlistSection() {
 
             {/* Benefits */}
             <div className="space-y-6">
-              {((messages.waitlist as any).benefits || []).map((benefit: { title: string; description: string }) => (
+              {(waitlist.benefits || []).map((benefit: { title: string; description: string }) => (
                 <div key={benefit.title} className="flex gap-4 items-start">
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-mint-soft text-mint dark:bg-mint-soft/10 mt-1 shadow-sm">
                     <svg className="h-3.5 w-3.5 stroke-[3.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -79,11 +83,11 @@ export function WaitlistSection() {
               "
             >
               <h4 className="text-xs uppercase tracking-[0.24em] font-semibold text-neutral-500 dark:text-neutral-400 mb-5">
-                {((messages.waitlist as any).timeline?.title || "What happens after signup?")}
+                {(waitlist.timeline?.title || "What happens after signup?")}
               </h4>
 
               <div className="space-y-5">
-                {((messages.waitlist as any).timeline?.steps || []).map((step: { step: string; title: string; description: string }) => (
+                {(waitlist.timeline?.steps || []).map((step: { step: string; title: string; description: string }) => (
                   <div key={step.title} className="flex items-start gap-4">
                     <span className="grid size-7 place-items-center rounded-full bg-coral-soft text-coral dark:bg-coral-soft/20 text-xs font-bold shrink-0 mt-0.5 shadow-sm">
                       {step.step}

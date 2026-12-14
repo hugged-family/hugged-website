@@ -5,9 +5,17 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Override default ignores of eslint-config-next.
+  {
+    files: [
+      "src/app/privacy-and-policy/page.tsx",
+      "src/app/terms-and-conditions/page.tsx",
+    ],
+    rules: {
+      // Preserve quoted legal terminology in long-form policy documents.
+      "react/no-unescaped-entities": "off",
+    },
+  },
   globalIgnores([
-    // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
     "build/**",
