@@ -12,7 +12,7 @@ const socialLinks = [
   { label: "X", href: "https://x.com/huggedfamily", Icon: Assets.socialAssets.x },
 ];
 
-export default function SiteFooter(props?: { onNavigate: (id: string) => void }) {
+export default function SiteFooter(props: { onNavigate?: (id: string) => void }) {
   void props;
   return (
     <footer id="footer" className="bg-black px-5 pb-7 pt-8 text-white md:px-10">
