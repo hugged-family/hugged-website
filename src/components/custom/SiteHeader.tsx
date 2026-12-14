@@ -4,19 +4,15 @@ import Image from "next/image";
 import React from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
-import Instagram from "../../../public/instagram.svg";
-import Youtube from "../../../public/youtube.svg";
-import Linkedin from "../../../public/linkedin.svg";
-import Facebook from "../../../public/facebook.svg";
 import { Button } from "../ui/button";
 import { Assets } from "@/lib/assets";
 import { PLAY_STORE_URL } from "@/lib/constant";
 
 export const huggedSocials = [
-  { label: "Instagram", icon: Instagram, href: "https://www.instagram.com/huggedfamily" },
-  { label: "YouTube", icon: Youtube, href: "https://www.youtube.com/@huggedfamily" },
-  { label: "LinkedIn", icon: Linkedin, href: "https://www.linkedin.com/company/huggedfamily" },
-  { label: "Facebook", icon: Facebook, href: "https://www.facebook.com/huggedfamily" },
+  { label: "Instagram", icon: Assets.socialAssets.instagram, href: "https://www.instagram.com/huggedfamily" },
+  { label: "YouTube", icon: Assets.socialAssets.youtube, href: "https://www.youtube.com/@huggedfamily" },
+  { label: "LinkedIn", icon: Assets.socialAssets.linkedin, href: "https://www.linkedin.com/company/huggedfamily" },
+  { label: "Facebook", icon: Assets.socialAssets.facebook, href: "https://www.facebook.com/huggedfamily" },
 ];
 
 export function Header({ onNavigate }: { onNavigate: (id: string) => void }) {
