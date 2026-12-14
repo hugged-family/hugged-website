@@ -77,7 +77,7 @@ export default function AboutPage() {
 
   return (
     <div className="min-h-screen bg-[#f8f4e3] text-[#333333]">
-      <Header onNavigate={onNavigate} />
+      <Header />
 
       <main>
         <section className="relative isolate overflow-hidden bg-[#ff6f61] px-5 py-20 text-white md:px-10 md:py-28">
@@ -250,7 +250,7 @@ export default function AboutPage() {
         </section>
       </main>
 
-      <SiteFooter onNavigate={onNavigate} />
+      <SiteFooter />
     </div>
   );
 }
