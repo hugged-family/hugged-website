@@ -15,7 +15,11 @@ export const huggedSocials = [
   { label: "Facebook", icon: Assets.socialAssets.facebook, href: "https://www.facebook.com/huggedfamily" },
 ];
 
-export function Header({ onNavigate }: { onNavigate?: (id: string) => void } = {}) {\n  const handleNavigate = (id: string) => {\n    if (onNavigate) onNavigate(id);\n    else window.location.assign(`/#${id}`);\n  };
+export function Header({ onNavigate }: { onNavigate?: (id: string) => void } = {}) {
+  const handleNavigate = (id: string) => {
+    if (onNavigate) onNavigate(id);
+    else window.location.assign(`/#${id}`);
+  };
   const [menuOpen, setMenuOpen] = React.useState(false);
   const links = [
     ["Village", "village"], ["Feed", "feed"], ["Family", "families"],
