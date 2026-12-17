@@ -1,38 +1,37 @@
-name: NextJS CI
+name: Website CI
 
 on:
   pull_request:
-    branches:
-      - main
-      - develop
+    branches: [main, staging, develop]
   push:
-    branches:
-      - main
+    branches: [main, staging, develop]
+  workflow_dispatch:
 
 permissions:
   contents: read
   security-events: write
 
+concurrency:
+  group: website-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
+    name: Lint • Typecheck • Test • Build
     runs-on: ubuntu-latest
     timeout-minutes: 20
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup PNPM
-        uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v4
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
 
-      - name: Install Dependencies
-        run: pnpm install --no-frozen-lockfile
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
 
       - name: Lint
         run: pnpm lint
@@ -40,32 +39,49 @@ jobs:
       - name: Type Check
         run: pnpm exec tsc --noEmit
 
-      - name: Build
-        run: pnpm build
-
-      - name: Unit Tests
+      - name: Run Tests
         run: pnpm test
 
-      - name: Audit Production Dependencies
-        continue-on-error: true
-        run: pnpm audit --prod --audit-level high
-
-      - name: Secret Scan
-        continue-on-error: true
-        run: docker run --rm -v "$PWD:/path" zricethezav/gitleaks:latest detect --source="/path" --no-git --redact --report-format json --report-path /path/gitleaks-report.json
-
-      - name: Upload Secret Scan Report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: gitleaks-report
-          path: gitleaks-report.json
-          if-no-files-found: ignore
+      - name: Build
+        run: pnpm build
 
       - name: Upload Playwright Report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
-          path: playwright-report/
+          path: |
+            playwright-report/
+            test-results/
           if-no-files-found: ignore
+
+  security:
+    name: Dependency & Secret Security
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Audit production dependencies
+        run: pnpm audit --prod --audit-level high
+
+      - name: Scan repository history for secrets
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Review dependency changes
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@v4
