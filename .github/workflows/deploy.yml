@@ -1,0 +1,121 @@
+name: Deploy Hugged Website to Cloud Run
+
+on:
+  workflow_run:
+    workflows: ["Website CI"]
+    types: [completed]
+    branches: [develop, staging, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hugged-website-deploy-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+env:
+  REGION: ${{ vars.GCP_REGION || 'asia-southeast1' }}
+  ARTIFACT_REGISTRY_REPOSITORY: ${{ vars.ARTIFACT_REGISTRY_REPOSITORY || 'cloud-run-source-deploy' }}
+
+jobs:
+  deploy:
+    name: Build and deploy tested website commit
+    if: >-
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      (github.event.workflow_run.head_branch == 'develop' ||
+       github.event.workflow_run.head_branch == 'staging' ||
+       github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.event.workflow_run.head_branch == 'main' && 'production' || github.event.workflow_run.head_branch == 'staging' && 'staging' || 'development' }}
+    timeout-minutes: 60
+    env:
+      PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+      GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+      SERVICE: ${{ vars.CLOUD_RUN_SERVICE || 'hugged-web' }}
+    steps:
+      - name: Validate source and project mapping
+        id: validate
+        shell: bash
+        env:
+          CI_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          CI_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          : "${PROJECT_ID:?Missing environment secret GCP_PROJECT_ID}"
+          : "${GCP_SA_KEY:?Missing environment secret GCP_SA_KEY}"
+          : "${SERVICE:?Cloud Run service name is empty}"
+          case "$CI_BRANCH" in
+            develop) expected_project=hugged-develop ;;
+            staging) expected_project=hugged-staging ;;
+            main) expected_project=hugged-d5a56 ;;
+            *) echo "::error::Unsupported deployment branch"; exit 1 ;;
+          esac
+          [[ "$PROJECT_ID" == "$expected_project" ]] || { echo "::error::Project does not match branch environment"; exit 1; }
+          echo "ci_sha=$CI_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout exact CI-tested commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.validate.outputs.ci_sha }}
+
+      - name: Authenticate to Google Cloud using Hugged service account
+        id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Setup Google Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Verify authenticated GCP identity
+        run: |
+          set -euo pipefail
+          gcloud config set project "$PROJECT_ID"
+          gcloud auth list --filter=status:ACTIVE --format="value(account)"
+          echo "Project: $PROJECT_ID"
+          echo "Region: $REGION"
+          echo "Cloud Run service: $SERVICE"
+
+      - name: Build and deploy through Cloud Build
+        id: cloud_build
+        env:
+          CI_SHA: ${{ steps.validate.outputs.ci_sha }}
+        run: |
+          set -euo pipefail
+          SUBSTITUTIONS="_AR_HOSTNAME=$REGION-docker.pkg.dev,_AR_PROJECT_ID=$PROJECT_ID,_AR_REPOSITORY=$ARTIFACT_REGISTRY_REPOSITORY,_REPO_NAME=hugged-website,_SERVICE_NAME=$SERVICE,_DEPLOY_REGION=$REGION,_TRIGGER_ID=github-actions,_COMMIT_SHA=$CI_SHA"
+          gcloud builds submit . \
+            --project "$PROJECT_ID" \
+            --region "$REGION" \
+            --config cloudbuild.yaml \
+            --substitutions "$SUBSTITUTIONS"
+
+      - name: Verify Cloud Run revision
+        id: verify
+        run: |
+          set -euo pipefail
+          URL="$(gcloud run services describe "$SERVICE" --project "$PROJECT_ID" --region "$REGION" --format='value(status.url)')"
+          test -n "$URL"
+          curl --fail --silent --show-error --retry 12 --retry-delay 5 --retry-connrefused "$URL/"
+          echo "Cloud Run URL: $URL" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Deployment summary
+        if: always()
+        run: |
+          {
+            echo "# Hugged Website Deployment"
+            echo ""
+            echo "| Detail | Value |"
+            echo "|---|---|"
+            echo "| Branch | ${{ github.event.workflow_run.head_branch }} |"
+            echo "| Tested commit | ${{ github.event.workflow_run.head_sha }} |"
+            echo "| CI result | ${{ github.event.workflow_run.conclusion }} |"
+            echo "| GCP project | $PROJECT_ID |"
+            echo "| Region | $REGION |"
+            echo "| Cloud Run service | $SERVICE |"
+            echo "| Authentication | Hugged service account via GCP_SA_KEY |"
+            echo "| Build/deploy | ${{ steps.cloud_build.outcome }} |"
+            echo "| Verification | ${{ steps.verify.outcome }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
