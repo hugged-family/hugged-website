@@ -6,4 +6,5 @@ allowBuilds:
   unrs-resolver: true
 overrides:
   uuid: 14.0.0
-  postcss: 8.5.10
+  postcss: 8.5.35
+  '@grpc/grpc-js': 1.14.7
